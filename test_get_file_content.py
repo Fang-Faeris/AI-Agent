@@ -2,6 +2,7 @@ from functions.get_file_content import get_file_content
 
 
 def main() -> None:
+    """Print truncation, content, and error examples for the file-reading tool."""
     lorem_content = get_file_content("calculator", "lorem.txt")
     print(f"lorem.txt length: {len(lorem_content)}")
     print(f"lorem.txt truncated: {'truncated' in lorem_content}")

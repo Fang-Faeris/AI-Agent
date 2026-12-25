@@ -4,6 +4,15 @@ from config import MAX_CHARS
 
 
 def get_file_content(working_directory: str, file_path: str) -> str:
+    """Read a file within the allowed root, with a maximum character limit.
+
+    Args:
+        working_directory: Root directory this function may read from.
+        file_path: Relative path of the file to read.
+
+    Returns:
+        File contents, possibly with a truncation notice, or an Error message.
+    """
     try:
         working_dir_abs = os.path.abspath(working_directory)
         target_file_path = os.path.normpath(os.path.join(working_dir_abs, file_path))
@@ -18,6 +27,7 @@ def get_file_content(working_directory: str, file_path: str) -> str:
 
         with open(target_file_path, "r", encoding="utf-8") as f:
             file_content_string = f.read(MAX_CHARS)
+            # One extra character distinguishes a truncated file from an exact fit.
             if f.read(1):
                 file_content_string += (
                     f'[...File "{file_path}" truncated at {MAX_CHARS} characters]'
@@ -26,4 +36,4 @@ def get_file_content(working_directory: str, file_path: str) -> str:
         return file_content_string
 
     except Exception as e:
-        return f"Error: {e}"
+        return f'Error: reading file "{file_path}": {e}'

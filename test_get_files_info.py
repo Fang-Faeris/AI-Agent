@@ -4,6 +4,7 @@ from functions.get_files_info import get_files_info
 
 
 def main() -> None:
+    """Print valid directory listings and outside-path errors."""
     print("Result for current directory:")
     print(indent(get_files_info("calculator", "."), "  "))
 
@@ -15,7 +16,6 @@ def main() -> None:
 
     print("Result for '../' directory:")
     print(indent(get_files_info("calculator", "../"), "    "))
-
 
 
 if __name__ == "__main__":

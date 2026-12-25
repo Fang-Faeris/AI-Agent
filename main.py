@@ -7,6 +7,7 @@ from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
 
 
 def main():
+    """Run the command-line LLM client."""
     parser = argparse.ArgumentParser(
         description="Send a prompt to the OpenRouter model"
     )
@@ -43,6 +44,15 @@ def generate_content(
     client: OpenAI,
     messages: list[ChatCompletionMessageParam],
 ) -> ChatCompletion:
+    """Request a completion from the configured model.
+
+    Args:
+        client: OpenAI-compatible client configured for OpenRouter.
+        messages: Conversation messages to send to the model.
+
+    Returns:
+        The model's chat completion response.
+    """
     return client.chat.completions.create(
         model="openrouter/free",
         messages=messages,

@@ -2,6 +2,15 @@ import os
 
 
 def get_files_info(working_directory: str, directory: str = ".") -> str:
+    """List entry names, sizes, and directory status within the allowed root.
+
+    Args:
+        working_directory: Root directory this function may inspect.
+        directory: Relative directory to list, defaulting to the root.
+
+    Returns:
+        A formatted listing, or an error message prefixed with ``Error:``.
+    """
     try:
         working_dir_abs = os.path.abspath(working_directory)
         target_dir = os.path.normpath(os.path.join(working_dir_abs, directory))

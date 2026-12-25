@@ -2,7 +2,10 @@ from collections.abc import Callable
 
 
 class Calculator:
+    """Evaluate basic arithmetic expressions with standard operator precedence."""
+
     def __init__(self) -> None:
+        """Initialize the supported operators and their precedence."""
         self.operators: dict[str, Callable[[float, float], float]] = {
             "+": lambda a, b: a + b,
             "-": lambda a, b: a - b,
@@ -17,17 +20,20 @@ class Calculator:
         }
 
     def evaluate(self, expression: str) -> float | None:
+        """Evaluate a whitespace-separated expression, or return None if empty."""
         if not expression or expression.isspace():
             return None
         tokens = expression.strip().split()
         return self._evaluate_infix(tokens)
 
     def _evaluate_infix(self, tokens: list[str]) -> float:
+        """Evaluate infix tokens using value and operator stacks."""
         values: list[float] = []
         operators: list[str] = []
 
         for token in tokens:
             if token in self.operators:
+                # Apply pending operators of equal or higher precedence first.
                 while (
                     operators
                     and operators[-1] in self.operators
@@ -50,6 +56,7 @@ class Calculator:
         return values[0]
 
     def _apply_operator(self, operators: list[str], values: list[float]) -> None:
+        """Apply the top operator to the two top values in place."""
         if not operators:
             return
 
