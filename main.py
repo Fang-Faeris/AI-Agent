@@ -6,6 +6,7 @@ from openai import OpenAI
 from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
 
 from call_function import available_functions, call_function
+from config import MAX_ITERATIONS
 from prompts import system_prompt
 
 
@@ -32,29 +33,39 @@ def main():
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": args.user_prompt},
     ]
-    response = generate_content(client, messages)
-    if response.usage is None:
-        raise RuntimeError("API response did not include token usage metadata.")
 
     if args.verbose:
         print(f"User prompt: {args.user_prompt}")
-        print(f"Prompt tokens: {response.usage.prompt_tokens}")
-        print(f"Response tokens: {response.usage.completion_tokens}")
-    message = response.choices[0].message
-    if message.tool_calls:
-        for tool_call in message.tool_calls:
-            if tool_call.type != "function":
-                continue
-            result_message = call_function(tool_call, args.verbose)
-            if not result_message["content"]:
-                raise RuntimeError(
-                    f"Function {tool_call.function.name!r} returned empty content"
-                )
-            if args.verbose:
-                print(f"-> {result_message['content']}")
-    else:
-        print("Response:")
-        print(message.content)
+
+    for _ in range(MAX_ITERATIONS):
+        response = generate_content(client, messages)
+        if response.usage is None:
+            raise RuntimeError("API response did not include token usage metadata.")
+
+        if args.verbose:
+            print(f"Prompt tokens: {response.usage.prompt_tokens}")
+            print(f"Response tokens: {response.usage.completion_tokens}")
+        message = response.choices[0].message
+        messages.append(message.model_dump(exclude_none=True))
+        if message.tool_calls:
+            for tool_call in message.tool_calls:
+                if tool_call.type != "function":
+                    continue
+                result_message = call_function(tool_call, args.verbose)
+                if not result_message["content"]:
+                    raise RuntimeError(
+                        f"Function {tool_call.function.name!r} returned empty content"
+                    )
+                if args.verbose:
+                    print(f"-> {result_message['content']}")
+                messages.append(result_message)
+        else:
+            print("Response:")
+            print(message.content)
+            return
+
+    print("Iteration limit reached")
+    raise SystemExit(1)
 
 
 def generate_content(
