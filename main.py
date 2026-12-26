@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
 
+from prompts import system_prompt
+
 
 def main():
     """Run the command-line LLM client."""
@@ -26,6 +28,7 @@ def main():
     )
 
     messages: list[ChatCompletionMessageParam] = [
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": args.user_prompt},
     ]
     response = generate_content(client, messages)
